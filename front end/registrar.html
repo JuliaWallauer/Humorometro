@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Humor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fce4f3;
+            text-align: center;
+        }
+        header {
+            background-color: #bc117d;
+            color: #fff;
+            padding: 1rem 0;
+        }
+        .container {
+            padding: 50px 20px;
+        }
+        h1 {
+            color: #bc117d;
+        }
+        .botao-humor {
+            display: inline-block;
+            background-color: #3a3a3a;
+            color: #fff;
+            padding: 15px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .botao-humor:hover {
+            background-color: #bc117d;
+        }
+        #mensagem {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            color: #bc117d;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>Humorômetro</h2>
+    </header>
+    <div class="container">
+        <h1>Olá, amg! Como você se sente hoje?</h1>
+
+        <button class="botao-humor" onclick="registrar('Feliz')">😸 To feliz</button>
+        <button class="botao-humor" onclick="registrar('Mal')">😿 To mal</button>
+        <button class="botao-humor" onclick="registrar('Depre')">😾 To depre</button>
+        <button class="botao-humor" onclick="registrar('Apreensiva')">🙀 To apreensiva</button>
+
+        <p id="mensagem"></p>
+            <a href="historico.html" style="color: #bc117d;">Ver histórico 📅</a>
+    </div> 
+    <script>
+async function registrar(humor) {
+    const data = new Date().toLocaleDateString('pt-BR')
+
+    const resposta = await fetch('http://localhost:5000/salvar-humor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            usuario_id: 1,    
+            humor: humor, 
+            data: data 
+        })
+    })
+
+    const dados = await resposta.json()
+
+    if (dados.sucesso) {
+        let mensagem = ''
+
+        if (humor === 'Feliz') {
+            mensagem = 'Que legal, minha amiguinhe!! 😸 Fico feliz por você!'
+        } else if (humor === 'Mal') {
+            mensagem = 'Poxa, que pena, amiguinhe 😿 Vai melhorar!'
+        } else if (humor === 'Depre') {
+            mensagem = 'Ei, você não tá sozinha!😾'
+        } else if (humor === 'Apreensiva') {
+            mensagem = 'Respira fundo, amiguinha! 🙀 Vai piorar kkkkk!'
+        }
+
+        document.getElementById('mensagem').innerText = mensagem
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Humor</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fce4f3;
+            text-align: center;
+        }
+
+        header {
+            background-color: #bc117d;
+            color: #fff;
+            padding: 1rem 0;
+        }
+
+        .container {
+            padding: 30px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #bc117d;
+        }
+
+        .calendario {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .mes {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #bc117d;
+            margin-bottom: 15px;
+        }
+
+        .dias-semana {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            margin-bottom: 5px;
+        }
+
+        .dias-semana span {
+            font-size: 0.8rem;
+            color: #999;
+            padding: 5px;
+        }
+
+        .dias {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .dia {
+            padding: 8px 5px;
+            border-radius: 8px;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: #333;
+        }
+
+        .dia.vazio {
+            background: transparent;
+        }
+
+        .dia.com-humor {
+            background-color: #fce4f3;
+            border: 1px solid #bc117d;
+        }
+
+        .dia.hoje {
+            background-color: #bc117d;
+            color: #fff;
+        }
+
+        .dia .numero {
+            font-weight: bold;
+        }
+
+        .dia .emoji {
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Humorômetro</h2>
+    </header>
+
+    <div class="container">
+        <h1>Seu histórico 📅</h1>
+
+        <div class="calendario">
+            <div class="mes" id="mes"></div>
+
+            <div class="dias-semana">
+                <span>Dom</span>
+                <span>Seg</span>
+                <span>Ter</span>
+                <span>Qua</span>
+                <span>Qui</span>
+                <span>Sex</span>
+                <span>Sáb</span>
+            </div>
+
+            <div class="dias" id="dias"></div>
+        </div>
+
+        <br>
+
+        <a href="registrar.html" style="color: #bc117d;">
+            ← Registrar humor
+        </a>
+    </div>
+
+    <script>
+        const emojis = {
+            Feliz: '😸',
+            Mal: '😿',
+            Depre: '😾',
+            Apreensiva: '🙀'
+        };
+
+        async function carregarCalendario() {
+            const resposta = await fetch(
+                'http://localhost:5000/historico?usuario_id=1'
+            );
+
+            const dados = await resposta.json();
+
+            const humoresPorDia = {};
+
+            for (const item of dados) {
+                humoresPorDia[item.data] = item.humor;
+            }
+
+            const hoje = new Date();
+            const ano = hoje.getFullYear();
+            const mes = hoje.getMonth();
+
+            const nomesMes = [
+                'Janeiro', 'Fevereiro', 'Março', 'Abril',
+                'Maio', 'Junho', 'Julho', 'Agosto',
+                'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+            ];
+
+            document.getElementById('mes').innerText =
+                `${nomesMes[mes]} ${ano}`;
+
+            const primeiroDia = new Date(ano, mes, 1).getDay();
+            const totalDias = new Date(ano, mes + 1, 0).getDate();
+
+            let html = '';
+
+            for (let i = 0; i < primeiroDia; i++) {
+                html += '<div class="dia vazio"></div>';
+            }
+
+            for (let dia = 1; dia <= totalDias; dia++) {
+
+                const dataFormatada =
+                    `${String(dia).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano}`;
+
+                const humor = humoresPorDia[dataFormatada];
+                const ehHoje = dia === hoje.getDate();
+
+                let classe = 'dia';
+
+                if (ehHoje) {
+                    classe += ' hoje';
+                } else if (humor) {
+                    classe += ' com-humor';
+                }
+
+                html += `
+                    <div class="${classe}">
+                        <span class="numero">${dia}</span>
+                        ${humor ? `<span class="emoji">${emojis[humor]}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            document.getElementById('dias').innerHTML = html;
+        }
+
+        carregarCalendario();
+    </script>
+
+</body>
+</html>
